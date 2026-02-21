@@ -16,7 +16,8 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   physics: {
     default: 'arcade',
-    arcade: { gravity: { x: 0, y: 1200 }, debug: false },
+    // gravity moved to config.ts in Phase 4; 3500 gives ~0.74s air time (snappy feel)
+    arcade: { gravity: { x: 0, y: 3500 }, debug: false },
   },
   scene: [BootScene, MenuScene, CountdownScene, RaceScene, VictoryScene],
 };
