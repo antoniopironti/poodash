@@ -10,5 +10,6 @@ export class RaceScene extends Phaser.Scene {
     }).setOrigin(0.5);
   }
 
-  update() { /* implemented in Phase 2+ */ }
+  // Note: InputManager is stored as `inputMgr` (not `input`) to avoid shadowing
+  // Phaser.Scene's built-in `this.input` (the InputPlugin). Implemented in Phase 2.
 }
