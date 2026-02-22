@@ -48,7 +48,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.scene.tweens.add({
       targets: this,
       scaleX: 1.6, scaleY: 0.3,
-      duration: 10,
+      duration: 100,
       onComplete: () => this.wobbleRecover(),
     });
   }
