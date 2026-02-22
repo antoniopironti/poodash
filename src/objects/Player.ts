@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { JUMP } from '../config';
 
 type PlayerState = 'run' | 'jump' | 'squish';
 
@@ -36,7 +37,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.playerState === 'squish') return;
     const body = this.body as Phaser.Physics.Arcade.Body;
     if (body.blocked.down) {
-      body.setVelocityY(-1300); // tuned with gravity 3500 → ~0.74s air time; moves to config.ts Phase 4
+      body.setVelocityY(JUMP.VELOCITY_Y);
       this.setPlayerState('jump');
     }
   }
