@@ -12,6 +12,17 @@ import pinkHurt from '../assets/sprites/pink_hurt.png';
 import groundTile from '../assets/sprites/ground_tile.png';
 import background from '../assets/sprites/background.png';
 import splashscreen from '../assets/splashscreen.png';
+// Audio — all CC0 from Kenney:
+//   jump    : Impact Sounds → impactGeneric_light_000 (springy boing)
+//   squish  : Impact Sounds → impactSoft_heavy_000    (muffled splat)
+//   beep    : Interface Sounds → tick_001             (countdown tick)
+//   go      : Interface Sounds → confirmation_002     (start fanfare)
+//   victory : Music Jingles → jingles_PIZZI07  (1.32s celebratory sting)
+import jumpAudio from '../assets/audio/jump.ogg';
+import squishAudio from '../assets/audio/squish.ogg';
+import beepAudio from '../assets/audio/beep.ogg';
+import goAudio from '../assets/audio/go.ogg';
+import victoryAudio from '../assets/audio/victory.ogg';
 
 export class BootScene extends Phaser.Scene {
   constructor() { super({ key: 'BootScene' }); }
@@ -30,6 +41,11 @@ export class BootScene extends Phaser.Scene {
     this.load.image('ground_tile', groundTile);
     this.load.image('background', background);
     this.load.image('splashscreen', splashscreen);
+    this.load.audio('jump', jumpAudio);
+    this.load.audio('squish', squishAudio);
+    this.load.audio('beep', beepAudio);
+    this.load.audio('go', goAudio);
+    this.load.audio('victory', victoryAudio);
   }
 
   create() {

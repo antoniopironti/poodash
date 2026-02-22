@@ -25,6 +25,8 @@ export class CountdownScene extends Phaser.Scene {
         return;
       }
       label.setText(counts[i]).setScale(0);
+      // Beep on 3/2/1; fanfare on GO!
+      this.sound.play(i < 3 ? 'beep' : 'go', { volume: 0.8 });
       this.tweens.add({
         targets: label,
         scaleX: 1,

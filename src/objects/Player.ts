@@ -38,6 +38,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const body = this.body as Phaser.Physics.Arcade.Body;
     if (body.blocked.down) {
       body.setVelocityY(JUMP.VELOCITY_Y);
+      this.scene.sound.play('jump', { volume: 0.6 });
       this.setPlayerState('jump');
     }
   }
@@ -45,6 +46,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   squish() {
     if (this.playerState === 'squish') return;
     this.setPlayerState('squish');
+    this.scene.sound.play('squish', { volume: 0.7 });
     this.scene.tweens.add({
       targets: this,
       scaleX: 1.6, scaleY: 0.3,

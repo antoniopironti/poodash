@@ -272,6 +272,8 @@ export class RaceScene extends Phaser.Scene {
    * winning player(s) bounce, confetti rains, a text overlay prompts restart.
    */
   private showVictory(winner: 0 | 1 | 'tie') {
+    this.sound.play('victory', { volume: 0.7 });
+
     // Celebrate: winning player(s) bounce with the jump sprite
     if (winner === 'tie') {
       this.lanes[0].player.celebrate();
@@ -308,7 +310,7 @@ export class RaceScene extends Phaser.Scene {
       fontSize: '38px', color: '#ffffff',
     }).setOrigin(0.5).setDepth(21);
 
-    // Brief delay before accepting input to avoid an accidental instant restart
+    // Brief delay before accepting input to avoid an accidental instant restart.
     this.time.delayedCall(500, () => {
       this.input.keyboard!.once('keydown', () => this.scene.start('CountdownScene'));
     });
