@@ -2,9 +2,13 @@
 
 A silly two-player browser racing game for 4-year-olds.
 
-Two characters run in parallel lanes while poo obstacles scroll toward them. Each player has exactly one action: **jump**. First to the finish wins.
+I built this as a fun side project for my kids, and as an excuse to experiment with my Claude dev workflow in a domain wildly outside my comfort zone.
 
-Mistakes are funny. Lead changes are dramatic. Simultaneous squishes are hilarious.
+Two characters race side by side while suspiciously wiggly poo obstacles scroll toward them. Each player has exactly one move: jump. First to the finish wins.
+
+Miss a jump? Squish.
+Take the lead? Crown!
+Both squish at the same time? Maximum laughter.
 
 > If both players miss the same obstacle and burst out laughing — Poo Dash! is working.
 
