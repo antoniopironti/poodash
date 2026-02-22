@@ -115,20 +115,23 @@ export class RaceScene extends Phaser.Scene {
       this.progressBars[0].update(this.lanes[0].progress);
       this.progressBars[1].update(this.lanes[1].progress);
 
-      // Update leading-player crown (position + bob).
+      // Lock in the leading player so the crown sticks to the winner during celebration.
       const leader = this.raceController.getLeader();
       this.crown.setLeader(leader !== null ? this.lanes[leader].player : null);
-      this.crown.update(time);
 
-      // Finish detection — transition to VictoryScene once any player crosses.
+      // Finish detection — celebrate in place once any player crosses.
       const w0 = this.raceController.finished[0];
       const w1 = this.raceController.finished[1];
       if (w0 || w1) {
         this.raceOver = true;
-        const winner: 0 | 1 = w0 ? 0 : 1;
-        this.scene.start('VictoryScene', { winner });
+        const winner: 0 | 1 | 'tie' = (w0 && w1) ? 'tie' : w0 ? 0 : 1;
+        this.showVictory(winner);
       }
     }
+
+    // Crown tracks the leader's y every frame, including during the post-race celebration
+    // bounce — must run unconditionally so it follows the tween-driven y movement.
+    this.crown.update(time);
   }
 
   // ── Setup ─────────────────────────────────────────────────────────────────
@@ -260,5 +263,60 @@ export class RaceScene extends Phaser.Scene {
       nextIdx++;
     }
     return nextIdx;
+  }
+
+  // ── Victory ───────────────────────────────────────────────────────────────
+
+  /**
+   * Called once when the race ends. Keeps the race world visible:
+   * winning player(s) bounce, confetti rains, a text overlay prompts restart.
+   */
+  private showVictory(winner: 0 | 1 | 'tie') {
+    // Celebrate: winning player(s) bounce with the jump sprite
+    if (winner === 'tie') {
+      this.lanes[0].player.celebrate();
+      this.lanes[1].player.celebrate();
+    } else {
+      this.lanes[winner].player.celebrate();
+    }
+
+    // Confetti across the full screen, rendered above all game objects
+    const emitter = this.add.particles(0, 0, 'confetti_dot', {
+      x: { min: 0, max: 1920 },
+      y: -20,
+      speedX: { min: -40, max: 40 },
+      speedY: { min: 150, max: 500 },
+      scale: { min: 0.5, max: 1.5 },
+      lifespan: 4000,
+      quantity: 4,
+      frequency: 40,
+      gravityY: 100,
+      tint: [0xff4444, 0x44ff44, 0x4444ff, 0xffff44, 0xff44ff, 0x44ffff],
+    }).setDepth(20);
+    // Stop emitting after 2.5s; live particles fade out naturally
+    this.time.delayedCall(2500, () => emitter.stop());
+
+    // Text overlay centred between the two lanes
+    const cx = 960, cy = 540;
+    const { text, color } = this.winnerLabel(winner);
+    this.add.rectangle(cx, cy, 1200, 200, 0x000000, 0.75).setOrigin(0.5).setDepth(21);
+    this.add.text(cx, cy - 35, text, {
+      fontSize: '80px', color, fontStyle: 'bold',
+      stroke: '#000000', strokeThickness: 8,
+    }).setOrigin(0.5).setDepth(21);
+    this.add.text(cx, cy + 55, 'Press any key to start a new race', {
+      fontSize: '38px', color: '#ffffff',
+    }).setOrigin(0.5).setDepth(21);
+
+    // Brief delay before accepting input to avoid an accidental instant restart
+    this.time.delayedCall(500, () => {
+      this.input.keyboard!.once('keydown', () => this.scene.start('CountdownScene'));
+    });
+  }
+
+  private winnerLabel(winner: 0 | 1 | 'tie'): { text: string; color: string } {
+    if (winner === 'tie') return { text: "IT'S A TIE!", color: '#ffdd00' };
+    if (winner === 0)     return { text: '🔵 Player 1 WINS!', color: '#4488ff' };
+    return                       { text: '🩷 Player 2 WINS!', color: '#ff66aa' };
   }
 }
