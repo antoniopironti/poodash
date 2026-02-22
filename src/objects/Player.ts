@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { JUMP } from '../config';
 
-type PlayerState = 'run' | 'jump' | 'squish';
+type PlayerState = 'run' | 'jump' | 'squish' | 'celebrate';
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   private playerState: PlayerState = 'run';
@@ -34,7 +34,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   jump() {
-    if (this.playerState === 'squish') return;
+    if (this.playerState === 'squish' || this.playerState === 'celebrate') return;
     const body = this.body as Phaser.Physics.Arcade.Body;
     if (body.blocked.down) {
       body.setVelocityY(JUMP.VELOCITY_Y);
@@ -59,7 +59,22 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       scaleX: { from: 1.6, to: 1 },
       scaleY: { from: 0.3, to: 1 },
       duration: 600,
-      onComplete: () => this.setPlayerState('run'),
+      onComplete: () => { if (this.playerState !== 'celebrate') this.setPlayerState('run'); },
+    });
+  }
+
+  celebrate() {
+    if (this.playerState === 'celebrate') return;
+    this.setPlayerState('celebrate');
+    // Freeze physics so the tween controls y freely
+    (this.body as Phaser.Physics.Arcade.Body).setEnable(false);
+    this.scene.tweens.add({
+      targets: this,
+      y: '-=50',
+      duration: 400,
+      ease: 'Sine.Out',
+      yoyo: true,
+      repeat: -1,
     });
   }
 
@@ -72,6 +87,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         this.anims.play(`${c}_run`, true);
         break;
       case 'jump':
+      case 'celebrate':
         this.setTexture(`${c}_jump`);
         break;
       case 'squish':
