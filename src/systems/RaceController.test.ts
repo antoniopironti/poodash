@@ -97,6 +97,14 @@ describe('RaceController — leader detection', () => {
     rc.update(1, P1_FREEZE);
     expect(rc.getLeader()).toBe(1);
   });
+
+  it('returns null when both players are finished (progress tied at RACE_LENGTH_PX)', () => {
+    const rc = new RaceController();
+    // Advance both at equal speed so they finish simultaneously with identical progress.
+    rc.update(RACE_LENGTH_PX / SPEED.BASE, NO_FREEZE);
+    expect(rc.finished).toEqual([true, true]);
+    expect(rc.getLeader()).toBeNull();
+  });
 });
 
 // ── Speed penalty ─────────────────────────────────────────────────────────────
