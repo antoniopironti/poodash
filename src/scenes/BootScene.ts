@@ -11,6 +11,7 @@ import pinkJump from '../assets/sprites/pink_jump.png';
 import pinkHurt from '../assets/sprites/pink_hurt.png';
 import groundTile from '../assets/sprites/ground_tile.png';
 import background from '../assets/sprites/background.png';
+import splashscreen from '../assets/splashscreen.png';
 
 export class BootScene extends Phaser.Scene {
   constructor() { super({ key: 'BootScene' }); }
@@ -28,6 +29,7 @@ export class BootScene extends Phaser.Scene {
     this.load.image('pink_hurt', pinkHurt);
     this.load.image('ground_tile', groundTile);
     this.load.image('background', background);
+    this.load.image('splashscreen', splashscreen);
   }
 
   create() {
