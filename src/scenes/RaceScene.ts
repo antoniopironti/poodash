@@ -39,9 +39,13 @@ interface LaneState {
   progress: number;
   /** Seconds left in the post-poo freeze. 0 = moving normally. */
   freezeTimer: number;
-  /** Poo sprites queued for recycling; populated by overlap callbacks,
-   *  drained at the end of each tick to avoid mid-iteration mutation. */
-  toRecycle: Set<Phaser.Physics.Arcade.Image>;
+  /**
+   * Poos that have already triggered a hit this pass.
+   * Prevents the overlap from re-firing every frame while the player is
+   * standing on or passing over the same poo. Entries are removed when the
+   * poo scrolls off-screen and is recycled.
+   */
+  hitPoos: Set<Phaser.Physics.Arcade.Image>;
 }
 
 export class RaceScene extends Phaser.Scene {
@@ -113,21 +117,23 @@ export class RaceScene extends Phaser.Scene {
     this.physics.add.collider(player, groundGroup);
 
     const pool = new ObstaclePool(this, groundY);
-    const toRecycle = new Set<Phaser.Physics.Arcade.Image>();
+    const hitPoos = new Set<Phaser.Physics.Arcade.Image>();
 
     // lane is captured by the overlap closure below, so define it before returning
     const lane: LaneState = {
       idx, player, pool, bg, ground,
       active: [], nextIdx: 0,
-      progress: 0, freezeTimer: 0, toRecycle,
+      progress: 0, freezeTimer: 0, hitPoos,
     };
 
-    // Poo collision: animate, queue recycle, freeze world + apply speed penalty
+    // Poo collision: squish + freeze + penalty. The poo stays active so the
+    // player visually passes over it; it is recycled when it scrolls off-screen.
+    // hitPoos guards against re-triggering on every frame while the bodies overlap.
     this.physics.add.overlap(player, pool.getGroup(), (_p, poo) => {
       const img = poo as Phaser.Physics.Arcade.Image;
-      if (!img.active) return;
+      if (!img.active || hitPoos.has(img)) return;
+      hitPoos.add(img);
       player.squish();
-      toRecycle.add(img);
       lane.freezeTimer = FREEZE_TIMER_SECONDS;
       this.raceController.applyPenalty(idx);
     });
@@ -162,9 +168,6 @@ export class RaceScene extends Phaser.Scene {
     // Spawn the next obstacle(s) now inside the look-ahead window
     lane.nextIdx = this.advanceSpawnIdx(lane);
 
-    // Drain the recycle queue (deferred from overlap callbacks above)
-    this.processRecycling(lane);
-
     // Per-frame player logic (landing detection)
     lane.player.tick();
   }
@@ -187,10 +190,15 @@ export class RaceScene extends Phaser.Scene {
    */
   private updateObstacles(lane: LaneState) {
     const charX = charProgressX(lane.progress);
+    // Once the player finishes the race, progress stops advancing and charProgressX is
+    // already capped, so the last few obstacles (near the finish line) can never reach
+    // screenX < -100 via the normal path. Force-recycle everything on race completion.
+    const raceOver = this.raceController.finished[lane.idx];
     for (let i = lane.active.length - 1; i >= 0; i--) {
       const { event, sprite } = lane.active[i];
       const screenX = (event.worldX - lane.progress) + charX;
-      if (screenX < -100) {
+      if (screenX < -100 || raceOver) {
+        lane.hitPoos.delete(sprite); // clear hit record so the sprite can be reused cleanly
         lane.pool.recycle(sprite);
         lane.active.splice(i, 1);
       } else {
@@ -210,15 +218,5 @@ export class RaceScene extends Phaser.Scene {
       nextIdx++;
     }
     return nextIdx;
-  }
-
-  private processRecycling(lane: LaneState) {
-    if (lane.toRecycle.size === 0) return;
-    for (const sprite of lane.toRecycle) {
-      lane.pool.recycle(sprite);
-      const pos = lane.active.findIndex(a => a.sprite === sprite);
-      if (pos !== -1) lane.active.splice(pos, 1);
-    }
-    lane.toRecycle.clear();
   }
 }

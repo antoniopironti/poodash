@@ -101,7 +101,8 @@ describe('ObstaclePool — recycle', () => {
   it('parks the body at (-9999, -9999) to prevent ghost collisions', () => {
     const scene = makeScene();
     const pool = new ObstaclePool(scene, GROUND_Y);
-    const sprite = pool.spawn(100);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sprite: any = pool.spawn(100);
     pool.recycle(sprite);
     expect(sprite.body.reset).toHaveBeenCalledWith(-9999, -9999);
   });
@@ -131,7 +132,8 @@ describe('ObstaclePool — spawn (pool has recycled sprites)', () => {
   it('resets the body to the new screen X and the correct Y', () => {
     const scene = makeScene();
     const pool = new ObstaclePool(scene, GROUND_Y);
-    const sprite = pool.spawn(100);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sprite: any = pool.spawn(100);
     pool.recycle(sprite);
     pool.spawn(300);
     // body.reset is called twice: once by recycle (-9999,-9999), once by spawn (300, pooY)
@@ -141,7 +143,8 @@ describe('ObstaclePool — spawn (pool has recycled sprites)', () => {
   it('does not call setBodySize/refreshBody on a recycled sprite', () => {
     const scene = makeScene();
     const pool = new ObstaclePool(scene, GROUND_Y);
-    const sprite = pool.spawn(100);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sprite: any = pool.spawn(100);
     pool.recycle(sprite);
     sprite.setBodySize.mockClear();
     sprite.refreshBody.mockClear();
