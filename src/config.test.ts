@@ -1,39 +1,49 @@
 import { describe, it, expect } from 'vitest';
 import {
   charProgressX,
-  CHAR_START_X, CHAR_FINISH_X,
-  RACE_LENGTH_PX,
+  CHAR_START_X, CHAR_FINISH_X, CHAR_RANGE,
+  CHAR_GAP_RANGE_PX,
 } from './config';
 
+// Midpoint: when both players are tied, each sits at CHAR_START_X + CHAR_RANGE/2.
+const MID_X = CHAR_START_X + CHAR_RANGE / 2;
+
 describe('charProgressX', () => {
-  it('returns CHAR_START_X at progress = 0', () => {
-    expect(charProgressX(0)).toBe(CHAR_START_X);
+  it('returns midpoint when both players are at the same progress', () => {
+    expect(charProgressX(0, 0)).toBe(MID_X);
+    expect(charProgressX(5000, 5000)).toBe(MID_X);
+    expect(charProgressX(20000, 20000)).toBe(MID_X);
   });
 
-  it('returns CHAR_FINISH_X at progress = RACE_LENGTH_PX', () => {
-    expect(charProgressX(RACE_LENGTH_PX)).toBe(CHAR_FINISH_X);
+  it('returns CHAR_FINISH_X when leading by exactly CHAR_GAP_RANGE_PX/2', () => {
+    expect(charProgressX(CHAR_GAP_RANGE_PX / 2, 0)).toBe(CHAR_FINISH_X);
+    expect(charProgressX(CHAR_GAP_RANGE_PX / 2 + 1000, 1000)).toBe(CHAR_FINISH_X);
   });
 
-  it('caps at CHAR_FINISH_X beyond RACE_LENGTH_PX', () => {
-    expect(charProgressX(RACE_LENGTH_PX * 2)).toBe(CHAR_FINISH_X);
-    expect(charProgressX(RACE_LENGTH_PX + 1)).toBe(CHAR_FINISH_X);
+  it('returns CHAR_START_X when trailing by exactly CHAR_GAP_RANGE_PX/2', () => {
+    expect(charProgressX(0, CHAR_GAP_RANGE_PX / 2)).toBe(CHAR_START_X);
+    expect(charProgressX(1000, 1000 + CHAR_GAP_RANGE_PX / 2)).toBe(CHAR_START_X);
   });
 
-  it('returns a value strictly between START and FINISH early in the race', () => {
-    // With CHAR_DRIFT_MULTIPLIER > 1 the cap is hit before the mid-race point,
-    // so we test at 10% progress where the character is still in the drifting range.
-    const early = charProgressX(RACE_LENGTH_PX / 10);
-    expect(early).toBeGreaterThan(CHAR_START_X);
-    expect(early).toBeLessThan(CHAR_FINISH_X);
+  it('clamps at CHAR_FINISH_X beyond CHAR_GAP_RANGE_PX/2 lead', () => {
+    expect(charProgressX(CHAR_GAP_RANGE_PX, 0)).toBe(CHAR_FINISH_X);
+    expect(charProgressX(CHAR_GAP_RANGE_PX * 2, 0)).toBe(CHAR_FINISH_X);
   });
 
-  it('is monotonically non-decreasing within the race', () => {
-    const steps = 20;
-    let prev = charProgressX(0);
-    for (let i = 1; i <= steps; i++) {
-      const cur = charProgressX((RACE_LENGTH_PX / steps) * i);
-      expect(cur).toBeGreaterThanOrEqual(prev);
-      prev = cur;
-    }
+  it('clamps at CHAR_START_X beyond CHAR_GAP_RANGE_PX/2 trail', () => {
+    expect(charProgressX(0, CHAR_GAP_RANGE_PX)).toBe(CHAR_START_X);
+    expect(charProgressX(0, CHAR_GAP_RANGE_PX * 2)).toBe(CHAR_START_X);
+  });
+
+  it('returns a value strictly between CHAR_START_X and CHAR_FINISH_X for a small lead', () => {
+    const x = charProgressX(100, 0);
+    expect(x).toBeGreaterThan(CHAR_START_X);
+    expect(x).toBeLessThan(CHAR_FINISH_X);
+  });
+
+  it('is symmetric: swapping players mirrors the result around MID_X', () => {
+    const a = charProgressX(3000, 1000);
+    const b = charProgressX(1000, 3000);
+    expect(a + b).toBeCloseTo(2 * MID_X, 5);
   });
 });

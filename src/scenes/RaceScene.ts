@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
 import { Player } from '../objects/Player';
+import { Crown } from '../objects/Crown';
 import { InputManager } from '../systems/InputManager';
 import { ObstacleSpawner, ObstacleEvent } from '../systems/ObstacleSpawner';
 import { ObstaclePool } from '../objects/ObstaclePool';
 import { RaceController } from '../systems/RaceController';
+import { ProgressBar } from '../ui/ProgressBar';
 import {
   P1_LANE_TOP, P2_LANE_TOP,
   P1_GROUND_Y, P2_GROUND_Y,
@@ -53,6 +55,10 @@ export class RaceScene extends Phaser.Scene {
   private spawner!: ObstacleSpawner;
   private inputMgr!: InputManager;
   private raceController!: RaceController;
+  private crown!: Crown;
+  private progressBars!: [ProgressBar, ProgressBar];
+  /** Guard: prevents scene.start from being called more than once after a finish. */
+  private raceOver = false;
 
   constructor() { super({ key: 'RaceScene' }); }
 
@@ -62,16 +68,24 @@ export class RaceScene extends Phaser.Scene {
     this.spawner        = new ObstacleSpawner();
     this.inputMgr       = new InputManager();
     this.raceController = new RaceController();
+    this.raceOver       = false;
 
     this.lanes = [
       this.createLane(P1_LANE_TOP, P1_GROUND_Y, 'blue', 0),
       this.createLane(P2_LANE_TOP, P2_GROUND_Y, 'pink', 1),
     ];
 
+    this.crown = new Crown(this);
+
+    this.progressBars = [
+      new ProgressBar(this, 10, P1_LANE_TOP + 15, 1900, 0x4488ff),
+      new ProgressBar(this, 10, P2_LANE_TOP + 15, 1900, 0xff66aa),
+    ];
+
     this.setupInput();
   }
 
-  update(_time: number, delta: number) {
+  update(time: number, delta: number) {
     const dt = delta / 1000;
 
     // Tick freeze timers first so RaceController sees the up-to-date frozen state.
@@ -86,10 +100,34 @@ export class RaceScene extends Phaser.Scene {
     ];
     this.raceController.update(dt, frozen);
 
+    // Sync all progress values first so tickLane reads a consistent snapshot
+    // for both players when it accesses opponentProgress.
     for (const lane of this.lanes) {
-      // Sync progress from authoritative source before rendering this lane.
       lane.progress = this.raceController.getProgress(lane.idx);
+    }
+
+    for (const lane of this.lanes) {
       this.tickLane(lane, dt);
+    }
+
+    if (!this.raceOver) {
+      // Update per-lane progress bars.
+      this.progressBars[0].update(this.lanes[0].progress);
+      this.progressBars[1].update(this.lanes[1].progress);
+
+      // Update leading-player crown (position + bob).
+      const leader = this.raceController.getLeader();
+      this.crown.setLeader(leader !== null ? this.lanes[leader].player : null);
+      this.crown.update(time);
+
+      // Finish detection — transition to VictoryScene once any player crosses.
+      const w0 = this.raceController.finished[0];
+      const w1 = this.raceController.finished[1];
+      if (w0 || w1) {
+        this.raceOver = true;
+        const winner: 0 | 1 = w0 ? 0 : 1;
+        this.scene.start('VictoryScene', { winner });
+      }
     }
   }
 
@@ -151,6 +189,9 @@ export class RaceScene extends Phaser.Scene {
   // ── Per-frame update ──────────────────────────────────────────────────────
 
   private tickLane(lane: LaneState, dt: number) {
+    const opponentIdx = (1 - lane.idx) as 0 | 1;
+    const opponentProgress = this.lanes[opponentIdx].progress;
+
     // While frozen, pause tile scrolling so the world visibly halts.
     // Progress is already withheld by RaceController when frozen[idx] is true.
     if (lane.freezeTimer <= 0) {
@@ -159,14 +200,15 @@ export class RaceScene extends Phaser.Scene {
       lane.bg.tilePositionX    += speed * 0.3 * dt; // parallax at 30%
     }
 
-    // Character X encodes race progress — whoever is further right is winning.
-    this.setCharacterX(lane.player, lane.progress);
+    // Character X encodes race progress relative to opponent — whoever is further
+    // right is winning; a poo hit causes the penalised player to drift left.
+    this.setCharacterX(lane.player, lane.progress, opponentProgress);
 
     // Reposition live obstacles; recycle those that have scrolled off-screen
-    this.updateObstacles(lane);
+    this.updateObstacles(lane, opponentProgress);
 
     // Spawn the next obstacle(s) now inside the look-ahead window
-    lane.nextIdx = this.advanceSpawnIdx(lane);
+    lane.nextIdx = this.advanceSpawnIdx(lane, opponentProgress);
 
     // Per-frame player logic (landing detection)
     lane.player.tick();
@@ -175,21 +217,21 @@ export class RaceScene extends Phaser.Scene {
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   /** Pin a character's physics body to their progress-derived screen X. */
-  private setCharacterX(player: Player, progress: number) {
+  private setCharacterX(player: Player, progress: number, opponentProgress: number) {
     const body = player.body as Phaser.Physics.Arcade.Body;
-    body.position.x = charProgressX(progress) - body.halfWidth;
+    body.position.x = charProgressX(progress, opponentProgress) - body.halfWidth;
   }
 
   /**
    * Recompute screen X for every live obstacle and reset its static body there.
    * Recycles anything that has scrolled past the left edge of the screen.
    *
-   * screenX = (worldX − progress) + charProgressX(progress)
+   * screenX = (worldX − progress) + charProgressX(progress, opponentProgress)
    * This formula keeps obstacle approach speed equal to lane speed regardless
    * of the character's slow rightward drift.
    */
-  private updateObstacles(lane: LaneState) {
-    const charX = charProgressX(lane.progress);
+  private updateObstacles(lane: LaneState, opponentProgress: number) {
+    const charX = charProgressX(lane.progress, opponentProgress);
     // Once the player finishes the race, progress stops advancing and charProgressX is
     // already capped, so the last few obstacles (near the finish line) can never reach
     // screenX < -100 via the normal path. Force-recycle everything on race completion.
@@ -208,12 +250,12 @@ export class RaceScene extends Phaser.Scene {
   }
 
   /** Spawn the next obstacle(s) whose world X has entered the look-ahead window. */
-  private advanceSpawnIdx(lane: LaneState): number {
+  private advanceSpawnIdx(lane: LaneState, opponentProgress: number): number {
     let { nextIdx } = lane;
     while (nextIdx < this.spawner.events.length) {
       const event = this.spawner.events[nextIdx];
       if (event.worldX - lane.progress > SPAWN_AHEAD) break;
-      const screenX = (event.worldX - lane.progress) + charProgressX(lane.progress);
+      const screenX = (event.worldX - lane.progress) + charProgressX(lane.progress, opponentProgress);
       lane.active.push({ event, sprite: lane.pool.spawn(screenX) });
       nextIdx++;
     }
