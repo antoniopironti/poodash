@@ -81,6 +81,5 @@ Key bindings can be changed from the Controls screen in the main menu and persis
 
 **Audio** — [Kenney](https://kenney.nl/) (CC0 / Public Domain)
 - Sound effects: [Impact Sounds](https://kenney.nl/assets/impact-sounds), [Interface Sounds](https://kenney.nl/assets/interface-sounds)
-- Music: [Music Jingles](https://kenney.nl/assets/music-jingles)
 
 Everything from Kenney is released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — no attribution required, but they deserve it.
