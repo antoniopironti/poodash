@@ -108,15 +108,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.stopAllTweens();
     this.setPlayerState('celebrate');
     // Freeze physics so the bounce tween controls y freely.
-    (this.body as Phaser.Physics.Arcade.Body).setEnable(false);
-    this.scene.tweens.add({
-      targets: this,
-      y: '-=50',
-      duration: 400,
-      ease: 'Sine.Out',
-      yoyo: true,
-      repeat: -1,
-    });
+    this.startCelebrate();
   }
 
   /**
@@ -128,15 +120,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    */
   setLeading(isLeading: boolean) {
     if (isLeading && this.playerState === 'run' && !this.proudTween && !this.scaleTweenActive) {
-      // Gentle vertical scale pulse — subtle enough to not compete with run animation.
-      this.proudTween = this.scene.tweens.add({
-        targets: this,
-        scaleY: 1.08,
-        duration: 400,
-        ease: 'Sine.InOut',
-        yoyo: true,
-        repeat: -1,
-      });
+      this.startProudBounce();
     } else if (!isLeading && this.proudTween) {
       this.stopProudBounce();
       // Reset to neutral scale if still in run state.
@@ -196,12 +180,36 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   // ── Private helpers ──────────────────────────────────────────────────────────
 
+  private startProudBounce() {
+    // Gentle vertical scale pulse — subtle enough to not compete with run animation.
+    this.proudTween = this.scene.tweens.add({
+      targets: this,
+      scaleY: 1.08,
+      duration: 400,
+      ease: 'Sine.InOut',
+      yoyo: true,
+      repeat: -1,
+    });
+  }
+
   /** Stop and null the proud-bounce tween reference. */
   private stopProudBounce() {
     if (this.proudTween) {
       this.proudTween.stop();
       this.proudTween = null;
     }
+  }
+
+  private startCelebrate() {
+    (this.body as Phaser.Physics.Arcade.Body).setEnable(false);
+    this.scene.tweens.add({
+      targets: this,
+      y: '-=50',
+      duration: 400,
+      ease: 'Sine.Out',
+      yoyo: true,
+      repeat: -1,
+    });
   }
 
   /**
