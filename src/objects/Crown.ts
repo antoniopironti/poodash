@@ -51,6 +51,11 @@ export class Crown {
     if (!this.currentLeader) return;
     // ~1 cycle/second sine wave, ±6 px vertical displacement
     const bob = Math.sin(time * 0.006) * 6;
-    this.sprite.setPosition(this.currentLeader.x, this.currentLeader.y - 80 + bob);
+    // Player origin is bottom-center, so y is at the feet. Use displayHeight
+    // to track the visual head — this keeps the crown aligned during scale tweens.
+    this.sprite.setPosition(
+      this.currentLeader.x,
+      this.currentLeader.y - this.currentLeader.displayHeight - 16 + bob,
+    );
   }
 }
