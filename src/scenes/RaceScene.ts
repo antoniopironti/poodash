@@ -119,6 +119,10 @@ export class RaceScene extends Phaser.Scene {
       const leader = this.raceController.getLeader();
       this.crown.setLeader(leader !== null ? this.lanes[leader].player : null);
 
+      // Proud bounce: signal each player whether they are currently the leader.
+      this.lanes[0].player.setLeading(leader === 0);
+      this.lanes[1].player.setLeading(leader === 1);
+
       // Finish detection — celebrate in place once any player crosses.
       const w0 = this.raceController.finished[0];
       const w1 = this.raceController.finished[1];
@@ -154,7 +158,8 @@ export class RaceScene extends Phaser.Scene {
     const gBody = groundGroup.create(960, groundY + 280, 'ground_tile') as Phaser.Physics.Arcade.Image;
     gBody.setDisplaySize(1920, 560).refreshBody().setVisible(false);
 
-    const player = new Player(this, CHAR_START_X, groundY - 64, color);
+    // Player origin is (0.5, 1) — y sits at the feet, right on the ground surface.
+    const player = new Player(this, CHAR_START_X, groundY, color);
     this.physics.add.collider(player, groundGroup);
 
     const pool = new ObstaclePool(this, groundY);
