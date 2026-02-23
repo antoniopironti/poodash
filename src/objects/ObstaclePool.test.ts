@@ -73,7 +73,7 @@ function makeScene() {
 const GROUND_Y    = 500;
 const POO_HALF_H  = 40;          // matches the private constant in ObstaclePool.ts
 const EXPECTED_Y  = GROUND_Y - POO_HALF_H;
-const STINK_OFFSET_Y = -30;      // matches STINK_OFFSET_Y in ObstaclePool.ts
+const STINK_OFFSET_Y = -60;      // matches STINK_OFFSET_Y in ObstaclePool.ts
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
