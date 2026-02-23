@@ -218,6 +218,9 @@ export class RaceScene extends Phaser.Scene {
     // Spawn the next obstacle(s) now inside the look-ahead window
     lane.nextIdx = this.advanceSpawnIdx(lane, opponentProgress);
 
+    // Sync stink emitter positions after obstacles have been repositioned.
+    lane.pool.syncEmitters();
+
     // Per-frame player logic (landing detection)
     lane.player.tick();
   }

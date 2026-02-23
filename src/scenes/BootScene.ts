@@ -51,6 +51,7 @@ export class BootScene extends Phaser.Scene {
   create() {
     this.createPooTexture();
     this.createConfettiTexture();
+    this.createStinkTexture();
     this.scene.start('MenuScene');
   }
 
@@ -73,6 +74,15 @@ export class BootScene extends Phaser.Scene {
     g.fillStyle(0xffffff);
     g.fillRect(0, 0, 10, 10);
     g.generateTexture('confetti_dot', 10, 10);
+    g.destroy();
+  }
+
+  private createStinkTexture() {
+    const g = this.add.graphics();
+    // White circle — actual colour is driven by the emitter tint
+    g.fillStyle(0xffffff, 0.9);
+    g.fillCircle(6, 6, 6);
+    g.generateTexture('stink_dot', 12, 12);
     g.destroy();
   }
 }
