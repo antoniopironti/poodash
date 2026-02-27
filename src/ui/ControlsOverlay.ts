@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { InputManager } from '../systems/InputManager';
+import { formatKey } from './formatKey';
 
 /**
  * Key-rebinding overlay rendered as a parallel Phaser scene on top of MenuScene.
@@ -55,7 +56,7 @@ export class ControlsOverlay extends Phaser.Scene {
 
       // Clickable key-name badge
       const badge = this.add.text(cx + 30, rowY[i],
-        this.formatKey(this.inputMgr.bindings[slotIdx === 0 ? 'p1Jump' : 'p2Jump']),
+        formatKey(this.inputMgr.bindings[slotIdx === 0 ? 'p1Jump' : 'p2Jump']),
         {
           fontSize: '34px', color: '#ffdd00', fontStyle: 'bold',
           backgroundColor: '#333355',
@@ -132,32 +133,11 @@ export class ControlsOverlay extends Phaser.Scene {
   /** Re-render both binding label texts from the current inputMgr state. */
   private refreshLabels() {
     this.bindingLabels[0]
-      .setText(this.formatKey(this.inputMgr.bindings.p1Jump))
+      .setText(formatKey(this.inputMgr.bindings.p1Jump))
       .setColor('#ffdd00');
     this.bindingLabels[1]
-      .setText(this.formatKey(this.inputMgr.bindings.p2Jump))
+      .setText(formatKey(this.inputMgr.bindings.p2Jump))
       .setColor('#ffdd00');
-  }
-
-  /**
-   * Convert a raw KeyboardEvent.code to a display-friendly string.
-   * e.g. 'ShiftLeft' → 'L-Shift', 'KeyA' → 'A', 'Space' → 'Space'
-   */
-  private formatKey(code: string): string {
-    const map: Record<string, string> = {
-      ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift',
-      AltLeft: 'L-Alt', AltRight: 'R-Alt',
-      ControlLeft: 'L-Ctrl', ControlRight: 'R-Ctrl',
-      MetaLeft: 'L-Meta', MetaRight: 'R-Meta',
-      Space: 'Space', Enter: 'Enter', Tab: 'Tab',
-      ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
-    };
-    if (map[code]) return map[code];
-    // 'KeyA' → 'A', 'Digit1' → '1', 'Numpad0' → 'Num-0', etc.
-    if (code.startsWith('Key')) return code.slice(3);
-    if (code.startsWith('Digit')) return code.slice(5);
-    if (code.startsWith('Numpad')) return 'Num-' + code.slice(6);
-    return code; // fallback: show raw code
   }
 
   /** Create a simple styled text button. */
