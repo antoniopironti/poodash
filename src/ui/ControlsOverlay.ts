@@ -20,6 +20,8 @@ export class ControlsOverlay extends Phaser.Scene {
   private listeningSlot: 0 | 1 | null = null;
   /** The keyboard listener added while waiting for a new key (cleaned up immediately). */
   private keyListener: ((e: KeyboardEvent) => void) | null = null;
+  /** Timer for the "Already in use!" flash — cancelled if the user starts a new listen. */
+  private alreadyInUseTimer?: Phaser.Time.TimerEvent;
 
   constructor() { super({ key: 'ControlsOverlay' }); }
 
@@ -92,6 +94,9 @@ export class ControlsOverlay extends Phaser.Scene {
       this.cancelListening();
       this.scene.stop();
     });
+
+    // Explicit cleanup if the scene is stopped externally while listening.
+    this.events.on('shutdown', () => this.cancelListening());
   }
 
   // ── Private helpers ─────────────────────────────────────────────────────────
@@ -129,6 +134,8 @@ export class ControlsOverlay extends Phaser.Scene {
 
   /** Cancel any pending listen without changing bindings. */
   private cancelListening() {
+    this.alreadyInUseTimer?.remove();
+    this.alreadyInUseTimer = undefined;
     if (this.keyListener) {
       this.input.keyboard!.removeListener('keydown', this.keyListener);
       this.keyListener = null;
