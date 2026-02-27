@@ -111,6 +111,13 @@ export class ControlsOverlay extends Phaser.Scene {
         return;
       }
       const key = slot === 0 ? 'p1Jump' : 'p2Jump';
+      const otherKey = slot === 0 ? 'p2Jump' : 'p1Jump';
+      // Reject if the other player already uses this key.
+      if (this.inputMgr.bindings[otherKey] === e.code) {
+        badge.setText('Already in use!').setColor('#ff4444');
+        this.alreadyInUseTimer = this.time.delayedCall(900, () => this.cancelListening());
+        return;
+      }
       this.inputMgr.bindings[key] = e.code;
       this.inputMgr.save();
       this.listeningSlot = null;
