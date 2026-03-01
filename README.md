@@ -1,5 +1,7 @@
 # 💩 Poo Dash!
 
+TEST
+
 ![CI](https://github.com/antoniopironti/poodash/actions/workflows/ci.yml/badge.svg)
 
 A silly two-player browser racing game for 4-year-olds.
