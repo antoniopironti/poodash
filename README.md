@@ -1,5 +1,7 @@
 # 💩 Poo Dash!
 
+![CI](https://github.com/antoniopironti/poodash/actions/workflows/ci.yml/badge.svg)
+
 A silly two-player browser racing game for 4-year-olds.
 
 I built this as a fun side project for my kids, and as an excuse to experiment with my Claude dev workflow in a domain wildly outside my comfort zone.
@@ -11,6 +13,17 @@ Take the lead? Crown!
 Both squish at the same time? Maximum laughter.
 
 > If both players miss the same obstacle and burst out laughing — Poo Dash! is working.
+
+---
+
+## Download & Play
+
+1. Go to the [latest release](../../releases/latest)
+2. Download `poodash.html`
+3. Double-click to open in your browser
+4. Play!
+
+No install, no internet, no build tools needed.
 
 ---
 
@@ -81,5 +94,12 @@ Key bindings can be changed from the Controls screen in the main menu and persis
 
 **Audio** — [Kenney](https://kenney.nl/) (CC0 / Public Domain)
 - Sound effects: [Impact Sounds](https://kenney.nl/assets/impact-sounds), [Interface Sounds](https://kenney.nl/assets/interface-sounds)
+- Victory jingle: [Music Jingles](https://kenney.nl/assets/music-jingles)
 
 Everything from Kenney is released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — no attribution required, but they deserve it.
+
+---
+
+## License
+
+[MIT](LICENSE)

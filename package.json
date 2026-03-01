@@ -1,6 +1,9 @@
 {
   "name": "poodash",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build && mv dist/index.html dist/poodash.html",
