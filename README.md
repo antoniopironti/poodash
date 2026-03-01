@@ -1,3 +1,4 @@
+TEST
 # 💩 Poo Dash!
 
 ![CI](https://github.com/antoniopironti/poodash/actions/workflows/ci.yml/badge.svg)
